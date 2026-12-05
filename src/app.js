@@ -2,7 +2,7 @@ const express = require("express");
 const helmet = require("helmet");
 
 const app = express();
-
+const { pool } = require("./config/database");
 // Security middleware
 app.disable("x-powered-by");
 app.use(helmet());
@@ -31,6 +31,34 @@ app.get("/health", (req, res) => {
     });
 });
 
+app.get("/ready", async (req, res) => {
+    try {
+        await pool.query({
+            sql: "SELECT 1",
+            timeout: 5000
+        });
+
+        return res.status(200).json({
+            status: "ready",
+            service: "CloudWear API",
+            database: "connected",
+            timestamp: new Date().toISOString()
+        });
+
+    } catch (error) {
+        console.error(
+            "Readiness check failed:",
+            error.code || error.message
+        );
+
+        return res.status(503).json({
+            status: "not ready",
+            service: "CloudWear API",
+            database: "unavailable",
+            timestamp: new Date().toISOString()
+        });
+    }
+});
 // Handle undefined endpoints
 app.use((req, res) => {
     res.status(404).json({
