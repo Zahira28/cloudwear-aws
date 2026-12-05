@@ -3,6 +3,9 @@ const helmet = require("helmet");
 
 const app = express();
 const { pool } = require("./config/database");
+
+const clothesRoutes = require("./routes/clothes.routes");
+const dashboardRoutes = require("./routes/dashboard.routes");
 // Security middleware
 app.disable("x-powered-by");
 app.use(helmet());
@@ -59,6 +62,11 @@ app.get("/ready", async (req, res) => {
         });
     }
 });
+
+app.use("/api/clothes", clothesRoutes);
+
+app.use("/api/dashboard", dashboardRoutes);
+
 // Handle undefined endpoints
 app.use((req, res) => {
     res.status(404).json({
@@ -68,26 +76,66 @@ app.use((req, res) => {
 });
 
 // Global error handler
-app.use((err, req, res, next) => {
-    console.error(err);
 
-    if (err.type === "entity.parse.failed") {
+app.use((error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (
+        error instanceof SyntaxError &&
+        error.status === 400 &&
+        "body" in error
+    ) {
         return res.status(400).json({
             success: false,
             message: "Invalid JSON request body"
         });
     }
 
-    if (err.type === "entity.too.large") {
+    if (error.status === 413) {
         return res.status(413).json({
             success: false,
-            message: "Request body too large"
+            message: "Request body is too large"
         });
     }
 
-    res.status(500).json({
+    const databaseErrors = [
+        "ECONNREFUSED",
+        "ECONNRESET",
+        "ETIMEDOUT",
+        "EPIPE",
+        "ENOTFOUND",
+        "PROTOCOL_CONNECTION_LOST",
+        "PROTOCOL_SEQUENCE_TIMEOUT",
+        "ER_CON_COUNT_ERROR"
+    ];
+
+    if (databaseErrors.includes(error.code)) {
+        console.error(
+            "Database unavailable:",
+            error.code
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "Database temporarily unavailable"
+        });
+    }
+
+    const statusCode = error.isOperational
+        ? error.statusCode
+        : 500;
+
+    if (statusCode >= 500) {
+        console.error("Server error:", error.code || error.name);
+    }
+
+    res.status(statusCode).json({
         success: false,
-        message: "Internal server error"
+        message: error.isOperational && statusCode < 500
+            ? error.message
+            : "Internal server error"
     });
 });
 
