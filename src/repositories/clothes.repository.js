@@ -152,17 +152,61 @@ async function update(id, userId, data) {
 }
 
 // DELETE clothes
-async function remove(id, userId) {
-    const [result] = await pool.execute(
-        `
-        DELETE FROM clothes
-        WHERE id = ?
-          AND user_id = ?
-        `,
-        [id, userId]
-    );
 
-    return result.affectedRows > 0;
+async function remove(id, userId) {
+    const connection = await pool.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        const [rows] = await connection.execute(
+            `
+            SELECT image_key
+            FROM clothes
+            WHERE id = ?
+              AND user_id = ?
+            FOR UPDATE
+            `,
+            [id, userId]
+        );
+
+        if (!rows.length) {
+            await connection.rollback();
+
+            return {
+                deleted: false,
+                imageKey: null
+            };
+        }
+
+        await connection.execute(
+            `
+            DELETE FROM clothes
+            WHERE id = ?
+              AND user_id = ?
+            `,
+            [id, userId]
+        );
+
+        await connection.commit();
+
+        return {
+            deleted: true,
+            imageKey: rows[0].image_key
+        };
+
+    } catch (error) {
+        try {
+            await connection.rollback();
+        } catch {
+            // Preserve original error.
+        }
+
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
 
 // Dashboard statistics
@@ -191,11 +235,39 @@ async function getStatistics(userId) {
     return rows[0];
 }
 
+
+async function updateImageKey(
+    id,
+    userId,
+    newImageKey,
+    previousImageKey
+) {
+    const [result] = await pool.execute(
+        `
+        UPDATE clothes
+        SET image_key = ?
+        WHERE id = ?
+          AND user_id = ?
+          AND image_key <=> ?
+        `,
+        [
+            newImageKey,
+            id,
+            userId,
+            previousImageKey
+        ]
+    );
+
+    return result.affectedRows > 0;
+}
+
+
 module.exports = {
     findAll,
     findById,
     create,
     update,
     remove,
-    getStatistics
+    getStatistics,
+    updateImageKey
 };
