@@ -6,6 +6,7 @@ const { pool } = require("./config/database");
 
 const clothesRoutes = require("./routes/clothes.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");
+const authRoutes = require("./routes/auth.routes");
 // Security middleware
 app.disable("x-powered-by");
 app.use(helmet());
@@ -63,8 +64,8 @@ app.get("/ready", async (req, res) => {
     }
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api/clothes", clothesRoutes);
-
 app.use("/api/dashboard", dashboardRoutes);
 
 // Handle undefined endpoints

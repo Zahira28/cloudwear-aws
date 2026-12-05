@@ -1,13 +1,19 @@
+
 const express = require("express");
 
-const controller = require("../controllers/dashboard.controller");
-const devUser = require("../middleware/dev-user.middleware");
+const controller = require(
+    "../controllers/dashboard.controller"
+);
+
+const authenticate = require(
+    "../middleware/auth.middleware"
+);
 
 const router = express.Router();
 
 router.get(
     "/",
-    devUser,
+    authenticate,
     controller.getStatistics
 );
 

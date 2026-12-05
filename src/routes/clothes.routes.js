@@ -1,17 +1,24 @@
+
 const express = require("express");
 
-const controller = require("../controllers/clothes.controller");
+const controller = require(
+    "../controllers/clothes.controller"
+);
 
-const devUser = require("../middleware/dev-user.middleware");
+const authenticate = require(
+    "../middleware/auth.middleware"
+);
 
 const {
     validateClothes,
     validateId
-} = require("../middleware/validation.middleware");
+} = require(
+    "../middleware/validation.middleware"
+);
 
 const router = express.Router();
 
-router.use(devUser);
+router.use(authenticate);
 
 router.get(
     "/",

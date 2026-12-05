@@ -53,6 +53,50 @@ The application runs locally at `http://localhost:3000`.
 
 The proposed cloud architecture consists of Amazon EC2, Amazon RDS MySQL, and Amazon S3. The final as-built architecture will be documented after deployment.
 
+## Authentication & Authorization
+
+CloudWear implements JWT-based authentication
+and user-scoped inventory management.
+
+### Authentication Endpoints
+
+| Method | Endpoint | Authentication |
+|--------|----------|----------------|
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
+| GET | /api/auth/me | Bearer Token |
+| GET | /api/clothes | Bearer Token |
+| POST | /api/clothes | Bearer Token |
+| PUT | /api/clothes/:id | Bearer Token |
+| DELETE | /api/clothes/:id | Bearer Token |
+| GET | /api/dashboard | Bearer Token |
+
+### Security Controls
+
+- Password hashing with bcrypt.
+- Bcrypt cost factor of 12.
+- JWT authentication using HS256.
+- Access token expiration of one hour.
+- Login and registration rate limiting.
+- Input validation.
+- Parameterized SQL queries.
+- User-level inventory isolation.
+- TLS-encrypted Amazon RDS connections.
+
+### Authorization Header
+
+Protected API endpoints require:
+
+Authorization: Bearer <access_token>
+
+### Data Isolation
+
+Every inventory query is scoped to the
+authenticated user's ID.
+
+Users cannot read, modify, or delete
+inventory items owned by other users.
+
 ## AWS Deployment and Cleanup
 
 Deployment instructions and resource cleanup procedures will be documented after the AWS infrastructure has been implemented.
