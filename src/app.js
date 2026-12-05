@@ -7,16 +7,30 @@ const { pool } = require("./config/database");
 const clothesRoutes = require("./routes/clothes.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");
 const authRoutes = require("./routes/auth.routes");
+const path = require("node:path");
+
 // Security middleware
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                imgSrc: ["'self'", "data:", "blob:"],
+                upgradeInsecureRequests:
+                    process.env.NODE_ENV === "production"
+                        ? []
+                        : null
+            }
+        }
+    })
+);
 
 // Parse incoming request body
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Root endpoint
-app.get("/", (req, res) => {
+app.get("/api", (req, res) => {
     res.status(200).json({
         success: true,
         message: "Welcome to CloudWear API",
@@ -67,6 +81,11 @@ app.get("/ready", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/clothes", clothesRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use(
+    express.static(
+        path.join(__dirname, "../public")
+    )
+);
 
 // Handle undefined endpoints
 app.use((req, res) => {

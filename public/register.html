@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Register | CloudWear</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-layout">
+
+        <section class="auth-hero">
+
+            <div class="brand">
+                <span class="brand-icon">CW</span>
+                CloudWear
+            </div>
+
+            <div class="hero-content">
+                <span class="eyebrow">
+                    GET STARTED
+                </span>
+
+                <h1>
+                    Better inventory.<br>
+                    Better decisions.
+                </h1>
+
+                <p>
+                    Create your personal workspace
+                    and start managing your
+                    clothing collection.
+                </p>
+
+                <div class="cloud-tags">
+                    <span>Secure access</span>
+                    <span>Persistent data</span>
+                </div>
+            </div>
+
+            <p class="hero-footer">
+                Cloud Computing Final Project
+            </p>
+
+        </section>
+
+        <section class="auth-content">
+            <div class="auth-card">
+
+                <span class="eyebrow">
+                    JOIN CLOUDWEAR
+                </span>
+
+                <h2>Create account</h2>
+
+                <p class="muted">
+                    Start managing your inventory.
+                </p>
+
+                <form id="registerForm">
+
+                    <label for="username">
+                        Full name
+                    </label>
+
+                    <input
+                        id="username"
+                        name="username"
+                        minlength="3"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <label for="email">
+                        Email address
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <label for="confirmPassword">
+                        Confirm password
+                    </label>
+
+                    <input
+                        id="confirmPassword"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <p id="formMessage"
+                       class="message"
+                       role="alert"></p>
+
+                    <button
+                        class="btn btn-primary full-width"
+                        type="submit">
+                        Create account
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="/">Sign in</a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
