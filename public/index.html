@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | CloudWear</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-layout">
+
+        <section class="auth-hero">
+            <div class="brand">
+                <span class="brand-icon">CW</span>
+                CloudWear
+            </div>
+
+            <div class="hero-content">
+                <span class="eyebrow">
+                    CLOUD INVENTORY SYSTEM
+                </span>
+
+                <h1>
+                    Your inventory.<br>
+                    Always organized.
+                </h1>
+
+                <p>
+                    Manage clothing products,
+                    monitor stock availability,
+                    and organize your inventory
+                    in one place.
+                </p>
+
+                <div class="cloud-tags">
+                    <span>Amazon EC2</span>
+                    <span>Amazon RDS</span>
+                    <span>Amazon EBS</span>
+                </div>
+            </div>
+
+            <p class="hero-footer">
+                Cloud Computing Final Project
+            </p>
+        </section>
+
+        <section class="auth-content">
+            <div class="auth-card">
+
+                <span class="eyebrow">
+                    WELCOME BACK
+                </span>
+
+                <h2>Sign in</h2>
+
+                <p class="muted">
+                    Enter your credentials to continue.
+                </p>
+
+                <form id="loginForm">
+
+                    <label for="email">
+                        Email address
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <p id="formMessage"
+                       class="message"
+                       role="alert"></p>
+
+                    <button
+                        class="btn btn-primary full-width"
+                        type="submit">
+                        Sign in
+                    </button>
+                </form>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="/register.html">
+                        Create account
+                    </a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
