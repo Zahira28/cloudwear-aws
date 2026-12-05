@@ -1,0 +1,41 @@
+
+name: CloudWear CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check backend syntax
+        run: find src -name "*.js" -exec node --check {} \;
+
+      - name: Check frontend syntax
+        run: find public/js -name "*.js" -exec node --check {} \;
+
+      - name: Test file storage
+        env:
+          UPLOAD_DIR: storage/uploads
+          MAX_FILE_SIZE_MB: 5
+        run: npm run test:storage
