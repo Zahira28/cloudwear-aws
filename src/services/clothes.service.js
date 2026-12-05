@@ -1,6 +1,6 @@
 const repository = require("../repositories/clothes.repository");
 const AppError = require("../utils/AppError");
-
+const imageService = require("./image.service");
 async function getAllClothes(userId, query = {}) {
     const page = Number(query.page ?? 1);
     const limit = Number(query.limit ?? 10);
@@ -102,15 +102,23 @@ async function updateClothes(id, userId, data) {
     return updated;
 }
 
-async function deleteClothes(id, userId) {
-    const deleted = await repository.remove(id, userId);
 
-    if (!deleted) {
+async function deleteClothes(id, userId) {
+    const result = await repository.remove(
+        id,
+        userId
+    );
+
+    if (!result.deleted) {
         throw new AppError(
             "Clothing item not found",
             404
         );
     }
+
+    await imageService.cleanupImage(
+        result.imageKey
+    );
 
     return true;
 }

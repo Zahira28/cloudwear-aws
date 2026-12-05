@@ -1,12 +1,24 @@
 
 const express = require("express");
 
+const {
+    rateLimit
+} = require("express-rate-limit");
+
 const controller = require(
     "../controllers/clothes.controller"
 );
 
+const imageController = require(
+    "../controllers/image.controller"
+);
+
 const authenticate = require(
     "../middleware/auth.middleware"
+);
+
+const uploadImage = require(
+    "../middleware/upload.middleware"
 );
 
 const {
@@ -18,7 +30,42 @@ const {
 
 const router = express.Router();
 
+const uploadLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many uploads. Try again later."
+    }
+});
+
 router.use(authenticate);
+
+// Image routes
+
+router.post(
+    "/:id/image",
+    validateId,
+    uploadLimiter,
+    uploadImage,
+    imageController.upload
+);
+
+router.get(
+    "/:id/image",
+    validateId,
+    imageController.getImage
+);
+
+router.delete(
+    "/:id/image",
+    validateId,
+    imageController.remove
+);
+
+// Inventory CRUD routes
 
 router.get(
     "/",

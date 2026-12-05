@@ -124,12 +124,34 @@ app.use((error, req, res, next) => {
         });
     }
 
+    const storageErrors = [
+    "ENOSPC",
+    "EACCES",
+    "EROFS",
+    "EIO",
+    "EMFILE"
+    ];
+
+    if (storageErrors.includes(error.code)) {
+        console.error(
+            "Image storage unavailable:",
+            error.code
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "Image storage temporarily unavailable"
+        });
+    }
+
     const statusCode = error.isOperational
         ? error.statusCode
         : 500;
 
     if (statusCode >= 500) {
-        console.error("Server error:", error.code || error.name);
+        console.error("Server error:", error);
+        console.error("Error message:", error.message);
+        console.error("Error stack:", error.stack);
     }
 
     res.status(statusCode).json({

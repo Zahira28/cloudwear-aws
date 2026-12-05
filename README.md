@@ -7,10 +7,10 @@ CloudWear is a cloud-based clothing inventory management application designed to
 - Develop a functional REST API for clothing inventory management.
 - Deploy the application on Amazon EC2.
 - Store structured inventory data in Amazon RDS MySQL.
-- Store product images securely in Amazon S3.
+- Store product images using persistent Amazon EBS storage.
 - Evaluate application functionality, data persistence, security, and system recovery.
 
-## Planned Features
+## Features
 
 - Clothing inventory CRUD operations
 - Product image upload and management
@@ -29,18 +29,96 @@ CloudWear is a cloud-based clothing inventory management application designed to
 | Database | MySQL |
 | Compute | Amazon EC2 |
 | Database Service | Amazon RDS |
-| Object Storage | Amazon S3 |
+| Block Storage | Amazon EBS |
+| Authentication | JSON Web Token (JWT) |
+| Password Hashing | bcryptjs |
+| File Upload | Multer |
 | API Testing | Postman |
 | Version Control | GitHub |
 
 ## Local Installation
 
-1. Clone this repository.
-2. Install dependencies using `npm ci`.
-3. Create a `.env` file using `.env.example` as a reference.
-4. Run the application using `npm run dev`.
+### 1. Clone the Repository
 
-The application runs locally at `http://localhost:3000`.
+```bash
+git clone https://github.com/Zahira28/cloudwear-aws.git
+cd cloudwear-aws
+```
+
+### 2. Install Dependencies
+
+```bash
+npm ci
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file using `.env.example` as a reference.
+
+For Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Generate a random JWT secret:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+Add the generated secret to the `.env` file.
+
+### 4. Download the Amazon RDS CA Certificate
+
+For Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force certs
+
+curl.exe -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o certs/rds-ca.pem
+```
+
+The certificate is used to verify the identity of the RDS server
+and establish a TLS-encrypted database connection.
+
+### 5. Establish an SSH Tunnel
+
+During local development, the application connects to Amazon RDS
+through the EC2 instance.
+
+```powershell
+ssh -i "$HOME\.ssh\vockey.pem" -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3307:RDS_ENDPOINT:3306 ubuntu@EC2_IP
+```
+
+Replace `RDS_ENDPOINT` and `EC2_IP` with the actual infrastructure
+values.
+
+Keep the SSH tunnel running while developing the application.
+
+### 6. Verify Database Connectivity
+
+```bash
+npm run test:db
+```
+
+### 7. Verify File Storage
+
+```bash
+npm run test:storage
+```
+
+### 8. Start the Application
+
+```bash
+npm run dev
+```
+
+The application runs locally at:
+
+```text
+http://127.0.0.1:3000
+```
 
 ## Current API Endpoints
 
