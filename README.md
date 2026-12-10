@@ -1,180 +1,272 @@
 # CloudWear — AWS Clothing Inventory Management System
 
-CloudWear is a cloud-based clothing inventory management application designed to help clothing stores manage product information, stock availability, pricing, and product images.
+- **Course:** AWS Cloud Computing - Individual Project (Week 14)
+- **Author:** Zahira Anindya Putri - 24/543202/TK/60347
 
-## Project Objectives
+CloudWear is a cloud-based clothing inventory management application
+that helps users manage clothing products, stock, pricing, and images
+using Amazon Web Services (AWS).
 
-- Develop a functional REST API for clothing inventory management.
-- Deploy the application on Amazon EC2.
-- Store structured inventory data in Amazon RDS MySQL.
-- Store product images using persistent Amazon EBS storage.
-- Evaluate application functionality, data persistence, security, and system recovery.
+Developed as an individual Cloud Computing final project using
+the AWS Learner Lab environment.
 
 ## Features
 
-- Clothing inventory CRUD operations
-- Product image upload and management
-- User authentication
-- Inventory dashboard
-- Application health check
-- Persistent database and object storage
-- Failure and recovery testing
+- User registration and login with JWT authentication.
+- Clothing inventory CRUD operations.
+- Product image upload and management.
+- Product search, filtering, and pagination.
+- Inventory dashboard and stock monitoring.
+- Health and readiness checks.
+- Persistent database and image storage.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Frontend | HTML, CSS, JavaScript |
-| Backend | Node.js, Express |
-| Database | MySQL |
-| Compute | Amazon EC2 |
-| Database Service | Amazon RDS |
-| Block Storage | Amazon EBS |
-| Authentication | JSON Web Token (JWT) |
-| Password Hashing | bcryptjs |
-| File Upload | Multer |
+| Backend | Node.js 24, Express.js |
+| Database | Amazon RDS MySQL 8.4 |
+| Compute | Amazon EC2 (t2.micro) |
+| Storage | Amazon EBS (8 GiB) |
+| Authentication | JWT, bcrypt |
+| Process Management | systemd |
+| Continuous Integration | GitHub Actions |
 | API Testing | Postman |
-| Version Control | GitHub |
+
+## Cloud Architecture
+
+```mermaid
+flowchart TD
+    U[User Browser]
+
+    subgraph AWS[AWS Cloud - us-east-1]
+        subgraph EC2[Amazon EC2 - t2.micro]
+            APP[Node.js + Express + Frontend]
+            EBS[Amazon EBS - 8 GiB]
+            APP -->|Image Storage| EBS
+        end
+
+        RDS[(Amazon RDS MySQL)]
+        APP -->|TLS Connection| RDS
+    end
+
+    U -->|SSH Port Forwarding| APP
+
+    GIT[GitHub Repository]
+    CI[GitHub Actions]
+    GIT --> CI
+    GIT -. Manual Deployment .-> APP
+```
+
+- **Amazon EC2:** Hosts the frontend and backend application.
+- **Amazon RDS:** Stores user accounts and inventory data.
+- **Amazon EBS:** Stores product images persistently.
+- **GitHub Actions:** Performs automated application validation.
+
+Amazon S3 was initially planned for image storage. Due to IAM
+restrictions in the AWS Learner Lab environment, the architecture
+was revised to use the existing EBS volume.
+
+## Application Preview
+
+![CloudWear Dashboard](docs/evidence/functional/frontend-dashboard.png)
+
+## Project Structure
+
+```text
+cloudwear-aws/
+├── .github/workflows/   # Automated CI
+├── db/                  # Database schema
+├── deployment/          # Deployment script
+├── docs/evidence/       # Testing screenshots
+├── public/              # Frontend
+├── src/                 # Backend REST API
+├── tests/               # Database and storage tests
+├── .env.example
+├── package.json
+└── README.md
+```
 
 ## Local Installation
 
-### 1. Clone the Repository
+### Prerequisites
+
+- Node.js 24 LTS
+- npm and Git
+- Access to the AWS infrastructure
+- Configured SSH connection and RDS CA certificate
+
+### Setup
 
 ```bash
 git clone https://github.com/Zahira28/cloudwear-aws.git
 cd cloudwear-aws
-```
-
-### 2. Install Dependencies
-
-```bash
 npm ci
 ```
 
-### 3. Configure Environment Variables
-
 Create a `.env` file using `.env.example` as a reference.
 
-For Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Generate a random JWT secret:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
-```
-
-Add the generated secret to the `.env` file.
-
-### 4. Download the Amazon RDS CA Certificate
-
-For Windows PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force certs
-
-curl.exe -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o certs/rds-ca.pem
-```
-
-The certificate is used to verify the identity of the RDS server
-and establish a TLS-encrypted database connection.
-
-### 5. Establish an SSH Tunnel
-
-During local development, the application connects to Amazon RDS
+Configure the database connection, JWT secret, and upload directory.
+For local development, establish an SSH tunnel to Amazon RDS
 through the EC2 instance.
 
-```powershell
-ssh -i "$HOME\.ssh\vockey.pem" -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3307:RDS_ENDPOINT:3306 ubuntu@EC2_IP
+Download the RDS CA certificate:
+
+```bash
+curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o certs/rds-ca.pem
 ```
 
-Replace `RDS_ENDPOINT` and `EC2_IP` with the actual infrastructure
-values.
-
-Keep the SSH tunnel running while developing the application.
-
-### 6. Verify Database Connectivity
+Run the application:
 
 ```bash
 npm run test:db
-```
-
-### 7. Verify File Storage
-
-```bash
 npm run test:storage
-```
-
-### 8. Start the Application
-
-```bash
 npm run dev
 ```
 
-The application runs locally at:
+Local application: `http://127.0.0.1:3000`
 
-```text
-http://127.0.0.1:3000
-```
-
-## Current API Endpoints
+## REST API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | / | API information |
-| GET | /health | Application health check |
+| GET | /health | Application liveness |
+| GET | /ready | Database readiness |
+| POST | /api/auth/register | User registration |
+| POST | /api/auth/login | User login |
+| GET | /api/auth/me | User profile |
+| GET | /api/clothes | List products |
+| GET | /api/clothes/:id | Product details |
+| POST | /api/clothes | Create product |
+| PUT | /api/clothes/:id | Update product |
+| DELETE | /api/clothes/:id | Delete product |
+| POST | /api/clothes/:id/image | Upload or replace image |
+| GET | /api/clothes/:id/image | Retrieve image |
+| DELETE | /api/clothes/:id/image | Delete image |
+| GET | /api/dashboard | Inventory statistics |
 
-## Architecture
+Protected endpoints require:
 
-The proposed cloud architecture consists of Amazon EC2, Amazon RDS MySQL, and Amazon S3. The final as-built architecture will be documented after deployment.
-
-## Authentication & Authorization
-
-CloudWear implements JWT-based authentication
-and user-scoped inventory management.
-
-### Authentication Endpoints
-
-| Method | Endpoint | Authentication |
-|--------|----------|----------------|
-| POST | /api/auth/register | Public |
-| POST | /api/auth/login | Public |
-| GET | /api/auth/me | Bearer Token |
-| GET | /api/clothes | Bearer Token |
-| POST | /api/clothes | Bearer Token |
-| PUT | /api/clothes/:id | Bearer Token |
-| DELETE | /api/clothes/:id | Bearer Token |
-| GET | /api/dashboard | Bearer Token |
-
-### Security Controls
-
-- Password hashing with bcrypt.
-- Bcrypt cost factor of 12.
-- JWT authentication using HS256.
-- Access token expiration of one hour.
-- Login and registration rate limiting.
-- Input validation.
-- Parameterized SQL queries.
-- User-level inventory isolation.
-- TLS-encrypted Amazon RDS connections.
-
-### Authorization Header
-
-Protected API endpoints require:
-
+```http
 Authorization: Bearer <access_token>
+```
 
-### Data Isolation
+Image uploads support JPEG, PNG, and WebP with a maximum size
+of 5 MB.
 
-Every inventory query is scoped to the
-authenticated user's ID.
+## AWS Deployment
 
-Users cannot read, modify, or delete
-inventory items owned by other users.
+The application was deployed to an existing Amazon EC2 instance
+in the us-east-1 region using Node.js 24 and systemd.
 
-## AWS Deployment and Cleanup
+Production configuration:
 
-Deployment instructions and resource cleanup procedures will be documented after the AWS infrastructure has been implemented.
+| Configuration | Value |
+|---|---|
+| Application port | 3000 |
+| Application binding | 127.0.0.1 |
+| Database | Amazon RDS MySQL |
+| Database port | 3306 |
+| Database encryption in transit | TLS |
+| Image directory | /var/lib/cloudwear/uploads |
+| Environment | production |
+
+The application was accessed through encrypted SSH port forwarding
+during testing and demonstration.
+
+Deployment command on EC2:
+
+```bash
+bash deployment/deploy.sh
+```
+
+The script updates the source code, installs dependencies,
+tests database and storage connectivity, restarts the application,
+and verifies health and readiness.
+
+## Continuous Integration
+
+GitHub Actions automatically performs:
+
+- Dependency installation.
+- Backend and frontend syntax validation.
+- File storage testing.
+
+Deployment to EC2 is performed manually using the deployment script.
+Fully automated continuous deployment is not implemented.
+
+## Security Implementation
+
+- Bcrypt password hashing with cost factor 12.
+- JWT authentication with one-hour token expiration.
+- User-level inventory and image access isolation.
+- Parameterized SQL queries.
+- Request validation and rate limiting.
+- Restricted database account permissions.
+- TLS-encrypted RDS connections.
+- Private image storage and file content validation.
+- Environment secrets excluded from version control.
+
+## Testing and Evaluation
+
+| Test | Result |
+|---|---|
+| EC2 application deployment | Passed |
+| RDS database connectivity | Passed |
+| RDS TLS connection | Passed |
+| Inventory CRUD operations | Passed |
+| Authentication and authorization | Passed |
+| Input validation | Passed |
+| Product image upload and retrieval | Passed |
+| EBS write, read, and delete | Passed |
+| Application health and readiness | HTTP 200 |
+| Database failure and recovery | Passed |
+| Data and image persistence after service restart | Passed |
+| GitHub Actions CI | Passed |
+| Deployment script | Passed |
+
+Database TLS cipher: `TLS_AES_256_GCM_SHA384`
+
+Available EBS capacity during production testing: 4.38 GiB.
+
+Testing evidence is available in:
+
+- [Functional Testing](docs/evidence/functional/)
+- [Security Testing](docs/evidence/security/)
+- [Failure and Recovery Testing](docs/evidence/recovery/)
+
+## Limitations
+
+- Designed for single-instance deployment.
+- Image storage depends on the attached EBS volume.
+- Automated backups are not implemented.
+- Deployment requires manual execution.
+- AWS operations are limited by Learner Lab permissions.
+
+
+## AWS Resource Cleanup
+
+After completing all testing and recording the demonstration,
+billable AWS resources must be stopped or cleaned up according
+to the assignment and AWS Learner Lab requirements.
+
+Cleanup includes:
+
+- Stopping the CloudWear application service.
+- Stopping or removing authorized EC2 and RDS resources.
+- Reviewing EBS volumes and other billable resources.
+- Removing the unused S3 bucket when authorized.
+- Removing sensitive credentials.
+- Preserving testing evidence and documentation.
+
+Shared lab resources must not be deleted without authorization.
+
+The deployed application is not intended to remain publicly
+accessible after resource cleanup.
+
+## Conclusion
+
+CloudWear demonstrates the integration of cloud computing,
+relational databases, persistent block storage, secure REST APIs,
+automated integration testing, and repeatable deployment using AWS.
